@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 RZG Lernapp – Kolonialismus & Imperialismus</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1117;
+    --card: #1a1f2e;
+    --card2: #222840;
+    --accent: #f5a623;
+    --accent2: #e8543a;
+    --accent3: #4ecdc4;
+    --accent4: #a8e063;
+    --text: #f0f0e8;
+    --muted: #8a8fa8;
+    --border: rgba(255,255,255,0.08);
+    --correct: #4ecdc4;
+    --wrong: #e8543a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* STARS BG */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(78,205,196,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(245,166,35,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 3rem 1.5rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+  .header .globe {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .score-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    padding: 0.5rem 1.5rem;
+    font-size: 0.9rem;
+  }
+  .score-badge {
+    background: var(--accent);
+    color: #1a1000;
+    border-radius: 1rem;
+    padding: 0.2rem 0.7rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  /* NAV TABS */
+  .nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0 1rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+  .nav-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 2rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--text); }
+  .nav-btn.active {
+    background: var(--accent);
+    color: #1a1000;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* MAIN CONTENT */
+  .content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon { font-size: 2.5rem; }
+  .section-header h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-header p { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+
+  /* LERNZIEL CARDS */
+  .lernziele {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent3);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .lernziele h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent3); margin-bottom: 0.75rem; }
+  .lernziele ul { list-style: none; }
+  .lernziele li { padding: 0.35rem 0; padding-left: 1.5rem; position: relative; font-size: 0.9rem; color: var(--muted); }
+  .lernziele li::before { content: '✦'; position: absolute; left: 0; color: var(--accent3); font-size: 0.7rem; top: 0.45rem; }
+
+  /* INFO CARDS */
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .info-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+  .info-card .card-icon { font-size: 1.8rem; margin-bottom: 0.5rem; display: block; }
+  .info-card h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .info-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+  .info-card.accent-orange { border-top: 3px solid var(--accent); }
+  .info-card.accent-red { border-top: 3px solid var(--accent2); }
+  .info-card.accent-teal { border-top: 3px solid var(--accent3); }
+  .info-card.accent-green { border-top: 3px solid var(--accent4); }
+
+  /* TIMELINE */
+  .timeline { margin: 1.5rem 0; }
+  .timeline-item { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .timeline-dot {
+    width: 36px; height: 36px; min-width: 36px;
+    border-radius: 50%; background: var(--card2); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 600; color: var(--accent);
+  }
+  .timeline-body { background: var(--card); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem 1rem; flex: 1; }
+  .timeline-body strong { color: var(--accent); font-size: 0.85rem; }
+  .timeline-body p { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+
+  /* COMPARISON TABLE */
+  .compare-table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; font-size: 0.875rem; }
+  .compare-table th {
+    background: var(--card2);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid var(--border);
+  }
+  .compare-table th:first-child { color: var(--muted); }
+  .compare-table th:nth-child(2) { color: var(--accent); }
+  .compare-table th:nth-child(3) { color: var(--accent3); }
+  .compare-table th:nth-child(4) { color: var(--accent2); }
+  .compare-table td { padding: 0.75rem 1rem; border: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* VOCAB */
+  .vocab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 2rem; }
+  .vocab-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .vocab-item:hover { border-color: var(--accent3); }
+  .vocab-item .term { font-weight: 600; font-size: 0.9rem; color: var(--accent3); margin-bottom: 0.3rem; }
+  .vocab-item .def { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+  /* QUIZ */
+  .quiz-section { margin-top: 2rem; }
+  .quiz-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    transition: border-color 0.3s;
+  }
+  .quiz-card.answered-correct { border-color: var(--correct); background: rgba(78,205,196,0.05); }
+  .quiz-card.answered-wrong { border-color: var(--wrong); background: rgba(232,84,58,0.05); }
+  .quiz-q { font-size: 1rem; font-weight: 500; margin-bottom: 1.25rem; line-height: 1.5; }
+  .quiz-q .q-num { color: var(--accent); font-size: 0.8rem; display: block; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  @media (max-width: 500px) { .options { grid-template-columns: 1fr; } }
+  .opt-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 0.6rem;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: all 0.2s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(245,166,35,0.08); }
+  .opt-btn.correct { background: rgba(78,205,196,0.15); border-color: var(--correct); color: var(--correct); font-weight: 500; }
+  .opt-btn.wrong { background: rgba(232,84,58,0.1); border-color: var(--wrong); color: var(--wrong); }
+  .opt-btn:disabled { cursor: default; }
+  .feedback {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    display: none;
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(78,205,196,0.1); border-left: 3px solid var(--correct); color: var(--correct); }
+  .feedback.wrong-fb { background: rgba(232,84,58,0.08); border-left: 3px solid var(--wrong); color: #f0a090; }
+
+  /* FLASHCARDS */
+  .flashcard-area { margin-bottom: 2rem; }
+  .flashcard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    cursor: pointer;
+    transition: transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .flashcard:hover { transform: scale(1.01); border-color: rgba(255,255,255,0.2); }
+  .flashcard::before {
+    content: '👆 Tippe zum Umdrehen';
+    position: absolute;
+    bottom: 0.75rem;
+    right: 1rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .card-front { font-size: 1.3rem; font-weight: 600; color: var(--accent); }
+  .card-back { font-size: 0.95rem; color: var(--text); line-height: 1.6; display: none; }
+  .flashcard.flipped .card-front { display: none; }
+  .flashcard.flipped .card-back { display: block; }
+  .flashcard.flipped { border-color: var(--accent3); background: rgba(78,205,196,0.04); }
+  .flashcard-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+  .fc-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+  }
+  .fc-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .fc-count { color: var(--muted); font-size: 0.9rem; }
+
+  /* PROGRESS */
+  .progress-wrap { background: rgba(255,255,255,0.06); border-radius: 1rem; height: 6px; margin: 0.5rem 0 1.5rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 1rem; transition: width 0.4s ease; }
+
+  /* MAP VISUAL */
+  .map-visual {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .map-visual h3 { font-size: 1rem; margin-bottom: 1rem; color: var(--muted); }
+  .country-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .country-tag {
+    border-radius: 0.3rem;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  .tag-red { background: rgba(232,84,58,0.2); color: #f08070; border: 1px solid rgba(232,84,58,0.3); }
+  .tag-blue { background: rgba(78,130,205,0.2); color: #78a8f0; border: 1px solid rgba(78,130,205,0.3); }
+  .tag-yellow { background: rgba(245,196,50,0.2); color: #f5c840; border: 1px solid rgba(245,196,50,0.3); }
+
+  /* FUN FACT */
+  .fun-fact {
+    background: linear-gradient(135deg, rgba(245,166,35,0.1), rgba(232,84,58,0.08));
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .fun-fact strong { color: var(--accent); }
+
+  /* HOME */
+  .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0; }
+  .home-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .home-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.2); }
+  .home-card .emoji { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+  .home-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .home-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+  .home-card .pill {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 1rem;
+    background: rgba(78,205,196,0.15);
+    color: var(--accent3);
+  }
+
+  /* RESULTS */
+  .results {
+    text-align: center;
+    padding: 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    display: none;
+  }
+  .results.show { display: block; }
+  .results .big-score { font-family: 'Fraunces', serif; font-size: 4rem; font-weight: 900; }
+  .results p { color: var(--muted); margin: 0.5rem 0 1.5rem; }
+
+  .text-block { font-size: 0.9rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
+  .text-block strong { color: var(--text); }
+  .highlight-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .highlight-box strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="globe">🌍</span>
+  <h1>Kolonialismus &amp;<br>Imperialismus</h1>
+  <p>RZG Lernapp · Interaktives Quiz &amp; Wissen</p>
+  <div class="score-bar">
+    <span>Gesamtpunkte: </span>
+    <span class="score-badge" id="total-score">0</span>
+    <span>/ <span id="total-max">0</span></span>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('home')">🏠 Start</button>
+  <button class="nav-btn" onclick="showSection('grundlagen')">📚 Grundlagen</button>
+  <button class="nav-btn" onclick="showSection('kolonien')">🗺️ Kolonieformen</button>
+  <button class="nav-btn" onclick="showSection('australien')">🦘 Australien</button>
+  <button class="nav-btn" onclick="showSection('china')">🍵 China &amp; Opium</button>
+  <button class="nav-btn" onclick="showSection('hongkong')">🌆 Hong Kong</button>
+  <button class="nav-btn" onclick="showSection('indien')">🏰 Indien &amp; EIC</button>
+  <button class="nav-btn" onclick="showSection('comics')">📖 Rassismus &amp; Comics</button>
+  <button class="nav-btn" onclick="showSection('gruende')">⚙️ Gründe</button>
+  <button class="nav-btn" onclick="showSection('flashcards')">🃏 Lernkarten</button>
+</nav>
+
+<div class="content">
+
+  <!-- HOME -->
+  <div id="home" class="section active">
+    <div class="section-header">
+      <span class="section-icon">🌍</span>
+      <div>
+        <h2>Willkommen!</h2>
+        <p>Wähle ein Thema oder starte mit dem Quiz unten 🎯</p>
+      </div>
+    </div>
+    <div class="home-grid">
+      <div class="home-card" onclick="showSection('grundlagen')">
+        <span class="emoji">📚</span><h3>Grundlagen</h3>
+        <p>Kolonialismus vs. Imperialismus – was ist der Unterschied?</p>
+        <span class="pill">3 Definitionen</span>
+      </div>
+      <div class="home-card" onclick="showSection('kolonien')">
+        <span class="emoji">🗺️</span><h3>Kolonieformen</h3>
+        <p>Stützpunkt, Siedlung, Beherrschung – die 3 Typen</p>
+        <span class="pill">Vergleichstabelle</span>
+      </div>
+      <div class="home-card" onclick="showSection('australien')">
+        <span class="emoji">🦘</span><h3>Australien</h3>
+        <p>Von der Sträflingskolonie zum Dominion</p>
+        <span class="pill">Timeline + Quiz</span>
+      </div>
+      <div class="home-card" onclick="showSection('china')">
+        <span class="emoji">🍵</span><h3>China &amp; Opium</h3>
+        <p>Handelsbilanz, Opiumkrieg &amp; Lin Zexus Brief</p>
+        <span class="pill">Quiz + Begriffe</span>
+      </div>
+      <div class="home-card" onclick="showSection('hongkong')">
+        <span class="emoji">🌆</span><h3>Hong Kong</h3>
+        <p>Stützpunktkolonie – Zeitstrahl &amp; Sonderfall</p>
+        <span class="pill">Timeline</span>
+      </div>
+      <div class="home-card" onclick="showSection('indien')">
+        <span class="emoji">🏰</span><h3>Indien &amp; EIC</h3>
+        <p>Die East India Company &amp; der Sepoy-Aufstand</p>
+        <span class="pill">Pro &amp; Contra</span>
+      </div>
+      <div class="home-card" onclick="showSection('comics')">
+        <span class="emoji">📖</span><h3>Rassismus &amp; Comics</h3>
+        <p>Tim im Kongo &amp; koloniales Denken in Bildern</p>
+        <span class="pill">Analyse</span>
+      </div>
+      <div class="home-card" onclick="showSection('gruende')">
+        <span class="emoji">⚙️</span><h3>Gründe</h3>
+        <p>Industrie, Nationalismus, Kultur &amp; Technologie</p>
+        <span class="pill">4 Faktoren</span>
+      </div>
+      <div class="home-card" onclick="showSection('flashcards')">
+        <span class="emoji">🃏</span><h3>Lernkarten</h3>
+        <p>Alle Begriffe im Flipcard-Modus üben</p>
+        <span class="pill">20 Karten</span>
+      </div>
+    </div>
+    <div class="fun-fact">
+      💡 <strong>Prüfungs-Tipp:</strong> Lern zuerst die 3 Kolonieformen auswendig (Stützpunkt / Siedlung / Beherrschung) – die kommen fast immer dran! Dann die 4 Gründe des Imperialismus.
+    </div>
+  </div>
+
+  <!-- GRUNDLAGEN -->
+  <div id="grundlagen" class="section">
+    <div class="section-header">
+      <span class="section-icon">📚</span>
+      <div><h2>Grundlagen</h2><p>Kolonialismus &amp; Imperialismus – die 3 Definitionen</p></div>
+    </div>
+    <div class="lernziele">
+      <h3>Lernziele</h3>
+      <ul>
+        <li>Den Unterschied zwischen Kolonialismus und Imperialismus erklären</li>
+        <li>Die wichtigsten Merkmale des Imperialismus nennen</li>
+        <li>Den Zeitraum des «klassischen» Imperialismus (1870–1950) einordnen</li>
+      </ul>
+    </div>
+    <div class="info-grid">
+      <div class="info-card accent-orange">
+        <span class="card-icon">🏴</span>
+        <h4>Definition 1: Kolonialismus</h4>
+        <p>System, in dem die Bevölkerung eines Landes von einer fremden Nation in Abhängigkeit gebracht und beherrscht wird. Ziel der «Imperialmächte» war wirtschaftliche Ausbeutung. Klassische Phase: <strong>1870–1950</strong> (Grossbritannien &amp; Frankreich).</p>
+      </div>
+      <div class="info-card accent-teal">
+        <span class="card-icon">⚔️</span>
+        <h4>Definition 2: Imperialismus</h4>
+        <p>Von lat. <em>imperium</em> = Herrschaft. Streben politischer Mächte, ihre eigenen Staatsgrenzen zu expandieren – durch politischen, militärischen, wirtschaftlichen oder kulturellen Einfluss auf andere Gesellschaften.</p>
+      </div>
+      <div class="info-card accent-red">
+        <span class="card-icon">🔄</span>
+        <h4>Definition 3: Unterschied</h4>
+        <p>Früher Kolonialismus = von <strong>Kaufleuten</strong> getrieben. Imperialismus = von <strong>Staatskanzlern &amp; Kriegsministern</strong> geplant. Im Imperialismus geht es darum, ganze Gebiete einzufärben – Blau (GB) oder Rot (Frankreich).</p>
+      </div>
+    </div>
+    <div class="map-visual">
+      <h3>🗺️ Europäische Kolonialsprachen um 1914</h3>
+      <div class="country-list">
+        <strong style="color:var(--muted);font-size:0.85rem;width:100%;display:block;margin-bottom:0.5rem;">🔴 Englisch (Grossbritannien)</strong>
+        <span class="country-tag tag-red">Indien</span>
+        <span class="country-tag tag-red">Australien</span>
+        <span class="country-tag tag-red">Kanada</span>
+        <span class="country-tag tag-red">Hong Kong</span>
+        <span class="country-tag tag-red">Südafrika</span>
+        <span class="country-tag tag-red">Teile Afrikas</span>
+      </div>
+      <div class="country-list" style="margin-top:0.75rem">
+        <strong style="color:var(--muted);font-size:0.85rem;width:100%;display:block;margin-bottom:0.5rem;">🔵 Französisch (Frankreich)</strong>
+        <span class="country-tag tag-blue">Westafrika</span>
+        <span class="country-tag tag-blue">Indochina</span>
+        <span class="country-tag tag-blue">Teile Nordafrika</span>
+      </div>
+      <div class="country-list" style="margin-top:0.75rem">
+        <strong style="color:var(--muted);font-size:0.85rem;width:100%;display:block;margin-bottom:0.5rem;">🟡 Spanisch (Spanien)</strong>
+        <span class="country-tag tag-yellow">Lateinamerika</span>
+        <span class="country-tag tag-yellow">Karibik</span>
+      </div>
+    </div>
+    <div class="quiz-section">
+      <div class="quiz-title">🎯 Mini-Quiz: Grundlagen</div>
+      <div id="quiz-grundlagen"></div>
+    </div>
+  </div>
+
+  <!-- KOLONIEFORMEN -->
+  <div id="kolonien" class="section">
+    <div class="section-header">
+      <span class="section-icon">🗺️</span>
+      <div><h2>Die 3 Kolonieformen</h2><p>Stützpunkt · Siedlung · Beherrschung</p></div>
+    </div>
+    <div class="lernziele">
+      <h3>Lernziele</h3>
+      <ul>
+        <li>Die 3 Formen von Kolonien unterscheiden und Beispiele nennen</li>
+        <li>Das Verhältnis zur indigenen Bevölkerung beschreiben</li>
+        <li>Ziele der Kolonisation für jeden Typ erklären</li>
+      </ul>
+    </div>
+    <div class="info-grid">
+      <div class="info-card accent-orange">
+        <span class="card-icon">⚓</span>
+        <h4>1. Stützpunktkolonie</h4>
+        <p>Nur ein Hafen/Stützpunkt, kein grosses Hinterland. Zweck: Fernhandel ermöglichen. «The flag follows the trade.» Einheimische werden in Ruhe gelassen (meist). Beispiele: Hong Kong, portugiesisches Goa.</p>
+      </div>
+      <div class="info-card accent-teal">
+        <span class="card-icon">🏘️</span>
+        <h4>2. Siedlungskolonie</h4>
+        <p>Grosse Menschenmengen siedeln sich dauerhaft an. Indigene werden vertrieben, getötet oder durch Krankheiten dezimiert. Ansiedlung teils freiwillig, teils erzwungen (Strafkolonie!). Beispiele: USA, Kanada, Australien.</p>
+      </div>
+      <div class="info-card accent-red">
+        <span class="card-icon">👑</span>
+        <h4>3. Beherrschungskolonie</h4>
+        <p>Wirtschaftliche Ausbeutung von Ressourcen &amp; Steuern. Wenige europäische Beamte regieren grosse Bevölkerung. Direkte ODER indirekte Herrschaft. Lokale Eliten werden eingespannt. Beispiele: Indien (britisch).</p>
+      </div>
+    </div>
+    <h3 style="margin-bottom:1rem;font-size:1rem;">Vergleichstabelle</h3>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Merkmal</th>
+          <th>⚓ Stützpunkt</th>
+          <th>🏘️ Siedlung</th>
+          <th>👑 Beherrschung</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Ziel</strong></td>
+          <td>Handel, Zwischenstation</td>
+          <td>Dauerhaft wohnen &amp; Land gewinnen</td>
+          <td>Ressourcen, Steuern, Absatzmärkte</td>
+        </tr>
+        <tr>
+          <td><strong>Verh. zu Indigenen</strong></td>
+          <td>In Ruhe lassen (keine Kontrolle nötig)</td>
+          <td>Wegscheuchen, töten, verdrängen</td>
+          <td>Kontrollieren, lokale Eliten nutzen</td>
+        </tr>
+        <tr>
+          <td><strong>Anzahl Europäer</strong></td>
+          <td>Sehr wenige (Händler/Soldaten)</td>
+          <td>Viele – ganze Bevölkerung</td>
+          <td>Sehr wenige Beamte/Militär</td>
+        </tr>
+        <tr>
+          <td><strong>Beispiele</strong></td>
+          <td>Hong Kong, Goa, Batavia</td>
+          <td>USA, Kanada, Australien</td>
+          <td>Indien, Kongo, Indochina</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="quiz-section">
+      <div class="quiz-title">🎯 Mini-Quiz: Kolonieformen</div>
+      <div id="quiz-kolonien"></div>
+    </div>
+  </div>
+
+  <!-- AUSTRALIEN -->
+  <div id="australien" class="section">
+    <div class="section-header">
+      <span class="section-icon">🦘</span>
+      <div><h2>Australien</h2><p>Kolonie der Sträflinge → Dominion</p></div>
+    </div>
+    <div class="lernziele">
+      <h3>Lernziele</h3>
+      <ul>
+        <li>Beschreiben, weshalb Australien eine typische Siedlungskolonie ist</li>
+        <li>Die verschiedenen Gruppen erklären, die Australien besiedelten</li>
+        <li>Erklären, was ein <em>Dominion</em> ist</li>
+      </ul>
+    </div>
+    <div class="info-grid">
+      <div class="info-card accent-orange">
+        <span class="card-icon">⛓️</span>
+        <h4>Sträflingskolonie (1788)</h4>
+        <p>Nach der US-Unabhängigkeit 1776 brauchte Grossbritannien einen neuen Ort für Strafgefangene. James Cook hatte «New Holland» 1770 für die Krone beansprucht. Vergehen waren oft klein: Brot stehlen, Taschentücher klauen.</p>
+      </div>
+      <div class="info-card accent-teal">
+        <span class="card-icon">👨‍👩‍👧</span>
+        <h4>Siedlungskolonie</h4>
+        <p>Ab 1792 werden auch Freiwillige angeworben (Land + Sträflinge als Arbeitskräfte). Bis 1850 über 400.000 Europäer auf dem Kontinent. Indigene (Aborigines) werden kaum beachtet.</p>
+      </div>
+      <div class="info-card accent-red">
+        <span class="card-icon">🏴‍☠️</span>
+        <h4>Behandlung der Aborigines</h4>
+        <p>Ab frühem 19. Jh. werden Aborigines wie Tiere behandelt. Männer getötet, Frauen missbraucht, Kinder zwangsassimiliert. Leiden an eingeschleppten Krankheiten (Cholera, Grippe, Pocken).</p>
+      </div>
+    </div>
+    <h3 style="margin:1rem 0 0.75rem;font-size:1rem;">📅 Zeitstrahl Australien</h3>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot">1770</div>
+        <div class="timeline-body"><strong>James Cook</strong><p>Nimmt «New Holland» (Ostküste) für die britische Krone in Besitz.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1788</div>
+        <div class="timeline-body"><strong>Erste Sträflinge ankommen</strong><p>11 Schiffe, über 700 Sträflinge. Beginn der Kolonie New South Wales.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1840</div>
+        <div class="timeline-body"><strong>Keine neuen Delinquenten mehr</strong><p>Britische Regierung stoppt Sträflingstransporte nach NSW.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1850</div>
+        <div class="timeline-body"><strong>400.000 Europäer</strong><p>Neue Gesellschaft entsteht. Aborigines haben kaum Rechte.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1901</div>
+        <div class="timeline-body"><strong>Australien wird Dominion 🎉</strong><p>Erstes Parlament. Autonomer Status – aber noch Teil des British Empire.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1949</div>
+        <div class="timeline-body"><strong>Aborigines = Staatsbürger:innen</strong><p>Erst jetzt offiziell anerkannt. Volle Gleichheit dauert noch 20 Jahre.</p></div>
+      </div>
+    </div>
+    <div class="fun-fact">
+      💡 <strong>Dominion-Definition:</strong> Eine ehemalige Kolonie, die zu einem autonomen, selbstverwalteten Staat aufgestiegen ist – aber noch immer Teil des britischen Empires bleibt. Australien, Kanada, Neuseeland = Dominions.
+    </div>
+    <div class="quiz-section">
+      <div class="quiz-title">🎯 Mini-Quiz: Australien</div>
+      <div id="quiz-australien"></div>
+    </div>
+  </div>
+
+  <!-- CHINA -->
+  <div id="china" class="section">
+    <div class="section-header">
+      <span class="section-icon">🍵</span>
+      <div><h2>China – Drogen und Tee</h2><p>Handelsbilanz, Opium &amp; der erste Opiumkrieg</p></div>
+    </div>
+    <div class="lernziele">
+      <h3>Lernziele</h3>
+      <ul>
+        <li>Handelsbilanz zwischen Grossbritannien und China erklären</li>
+        <li>Reaktion Grossbritanniens auf das Handelsdefizit mit China erklären</li>
+        <li>Chinas Reaktion auf den Opiumhandel beurteilen</li>
+      </ul>
+    </div>
+    <div class="vocab-grid">
+      <div class="vocab-item"><div class="term">Importe</div><div class="def">Güter, die vom Ausland ins Inland kommen</div></div>
+      <div class="vocab-item"><div class="term">Exporte</div><div class="def">Güter, die vom eigenen Land ins Ausland gehen</div></div>
+      <div class="vocab-item"><div class="term">Handelsbilanz</div><div class="def">Gegenüberstellung von Importen und Exporten</div></div>
+      <div class="vocab-item"><div class="term">Cohong-System</div><div class="def">Chinesisches System zur Beschränkung des Handels</div></div>
+      <div class="vocab-item"><div class="term">Opium</div><div class="def">Aus Mohn gewonnenes Rauschmittel</div></div>
+      <div class="vocab-item"><div class="term">Dschunke</div><div class="def">Chinesisches Handelsschiff</div></div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card accent-orange">
+        <span class="card-icon">📉</span>
+        <h4>Das Handelsproblem</h4>
+        <p>GB kauft viel Tee, Seide &amp; Porzellan von China – muss aber mit <strong>Silber</strong> bezahlen (China will nichts Britisches). Resultat: GB hat ein grosses Handelsdefizit. Silber fliesst nach China.</p>
+      </div>
+      <div class="info-card accent-red">
+        <span class="card-icon">💊</span>
+        <h4>Die «Lösung»: Opium</h4>
+        <p>GB beginnt, Opium aus seiner Kolonie Indien nach China zu schmuggeln. China bekommt so viele Opiumabhängige (bis zu 12 Millionen!). China verbietet Opium – GB ignoriert das Verbot.</p>
+      </div>
+      <div class="info-card accent-teal">
+        <span class="card-icon">⚔️</span>
+        <h4>Erster Opiumkrieg (1840–42)</h4>
+        <p>China konfisziert 1000 Tonnen Opium. GB erklärt Krieg. Briten gewinnen dank moderner Kriegsschiffe &amp; Waffen. China muss 20 Mio. Dollar Entschädigung zahlen, Cohong-Monopol fällt, Hong Kong wird abgetreten.</p>
+      </div>
+    </div>
+    <div class="highlight-box">
+      <strong>Lin Zexus Brief an Königin Victoria:</strong><br>
+      «Wir haben gehört, dass Opium in Ihrem eigenen Land mit äusserster Strenge und Härte verboten ist. Dies ist ein starker Beweis dafür, dass Sie sehr wohl wissen, wie schädlich es für die Menschheit ist. Da Sie es also nicht zulassen, sollten Sie auch nicht zulassen, dass diese schädliche Droge in ein anderes Land gebracht wird!»
+    </div>
+    <div class="quiz-section">
+      <div class="quiz-title">🎯 Mini-Quiz: China &amp; Opium</div>
+      <div id="quiz-china"></div>
+    </div>
+  </div>
+
+  <!-- HONG KONG -->
+  <div id="hongkong" class="section">
+    <div class="section-header">
+      <span class="section-icon">🌆</span>
+      <div><h2>Hong Kong – ein Sonderfall</h2><p>Stützpunktkolonie &amp; modernes Dilemma</p></div>
+    </div>
+    <div class="lernziele">
+      <h3>Lernziele</h3>
+      <ul>
+        <li>Erklären, inwiefern Hong Kong eine typische Stützpunktkolonie war</li>
+        <li>Wichtige Meilensteine in der Geschichte Hong Kongs nennen</li>
+        <li>Hong Kongs Sonderstatus in China erklären (Kolonialismus-Zusammenhang)</li>
+        <li>Heutige Herausforderungen Hong Kongs beschreiben</li>
+      </ul>
+    </div>
+    <h3 style="margin-bottom:1rem;font-size:1rem;">📅 Zeitstrahl Hong Kong</h3>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot">18. Jh</div>
+        <div class="timeline-body"><strong>Kleines Fischerdorf</strong><p>Hong Kong ist unbedeutend – kaum Bevölkerung.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1840</div>
+        <div class="timeline-body"><strong>Krieg zwischen Briten &amp; China</strong><p>Erster Opiumkrieg. GB beansprucht Hong Kong als Stützpunkt.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1842</div>
+        <div class="timeline-body"><strong>Offiziell britisch</strong><p>Vertrag von Nanking: Hong Kong wird an Grossbritannien abgetreten.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1939–45</div>
+        <div class="timeline-body"><strong>Japanische Besatzung</strong><p>Japaner besetzen HK im WW2. Nach Niederlage zurück an GB.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1961</div>
+        <div class="timeline-body"><strong>Top-Metropole</strong><p>Hong Kong wird zur wichtigsten Metropole der Region.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1977</div>
+        <div class="timeline-body"><strong>Werkbank der Welt</strong><p>Massiver Industrieaufschwung, globale Produktionsstandort.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">1997</div>
+        <div class="timeline-body"><strong>Rückgabe an China 🇨🇳</strong><p>«Ein Land, zwei Systeme» – Sonderverwaltungszone bis 2047.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">2014</div>
+        <div class="timeline-body"><strong>Regenschirmrevolte ☂️</strong><p>Proteste für Demokratie. Polizei geht mit Pfefferspray vor.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">2019</div>
+        <div class="timeline-body"><strong>Neue Proteste</strong><p>Strassen- und Massenproteste. Polizei sehr aggressiv. Viele Verhaftungen.</p></div>
+      </div>
+    </div>
+    <div class="fun-fact">
+      💡 <strong>Sonderstatus heute:</strong> Hong Kong ist eine Sonderverwaltungszone (SVZ) Chinas. «Basic Law» garantiert bis 2047 eigene Gesetze, Redefreiheit, eigene Währung. Jedoch greift China zunehmend ein – direkte Folge des kolonialen Erbes!
+    </div>
+    <div class="quiz-section">
+      <div class="quiz-title">🎯 Mini-Quiz: Hong Kong</div>
+      <div id="quiz-hongkong"></div>
+    </div>
+  </div>
+
+  <!-- INDIEN -->
+  <div id="indien" class="section">
+    <div class="section-header">
+      <span class="section-icon">🏰</span>
+      <div><h2>Indien – die mächtigste Firma der Welt</h2><p>East India Company &amp; der Sepoy-Aufstand</p></div>
+    </div>
+    <div class="lernziele">
+      <h3>Lernziele</h3>
+      <ul>
+        <li>Beschreiben, welchen Einfluss die East India Company hatte</li>
+        <li>Argumente nennen, mit denen die Briten ihre Herrschaft rechtfertigten – und Gegenargumente</li>
+        <li>Erklären, was zum Untergang der EIC führte &amp; wie es danach weiterging</li>
+      </ul>
+    </div>
+    <div class="vocab-grid">
+      <div class="vocab-item"><div class="term">Moghul-Reich</div><div class="def">Muslimisches Reich im heutigen Indien (1526–1858)</div></div>
+      <div class="vocab-item"><div class="term">Nawab</div><div class="def">Herrscher über ein Teilgebiet des Mogulreichs</div></div>
+      <div class="vocab-item"><div class="term">Jahangir</div><div class="def">Name eines Mogulkaisers (1605–1627)</div></div>
+      <div class="vocab-item"><div class="term">Robert Clive</div><div class="def">Wichtiger militärischer Anführer der EIC</div></div>
+      <div class="vocab-item"><div class="term">Sepoy</div><div class="def">Indischer Soldat im Dienst der EIC</div></div>
+      <div class="vocab-item"><div class="term">EIC</div><div class="def">East India Company – 1600 gegründete brit. Handelsgesellschaft</div></div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card accent-orange">
+        <span class="card-icon">🏦</span>
+        <h4>Die East India Company</h4>
+        <p>1600 gegründet. Königliches Monopol für Handel mit Indien &amp; Ostasien. Entwickelte sich zur <strong>quasi-staatlichen Macht</strong> mit eigener Armee. Robert Clive baute sie zur militärischen Grossmacht aus.</p>
+      </div>
+      <div class="info-card accent-teal">
+        <span class="card-icon">🗺️</span>
+        <h4>Wie sie Indien eroberten</h4>
+        <p>Das Mogul-Reich war zerfallen in viele Fürstentümer. EIC schloss Verträge mit lokalen Herrschern – diese glaubten, selbst zu herrschen, aber GB war im Hintergrund. Dann Festungen bauen, Territorium sichern.</p>
+      </div>
+      <div class="info-card accent-red">
+        <span class="card-icon">⚔️</span>
+        <h4>Sepoy-Aufstand &amp; Ende der EIC</h4>
+        <p>Aufstand wegen Religion: Patronen mit Schweins- &amp; Rindfett (unislam. &amp; hindufeindlich). EIC war bereits pleite. Aufstand wurde als Vorwand genutzt, sie aufzulösen. Danach: britische Zivilverwaltung &amp; Vizekönig.</p>
+      </div>
+    </div>
+    <h3 style="margin:1.5rem 0 1rem;font-size:1rem;">⚖️ Britische Herrschaft: Pro &amp; Contra</h3>
+    <table class="compare-table">
+      <thead><tr><th>Britisches Argument</th><th>Gegenargument</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>«Wir brachten gute Beamte, Justiz und Demokratie»</td>
+          <td>Sie hatten eine andere Kultur. Viele lokale Dinge wurden zerstört oder ignoriert.</td>
+        </tr>
+        <tr>
+          <td>«Briten führten ein feines Leben in Villen»</td>
+          <td>Sie konnten das nur leisten, weil sie Geschäfte ausserhalb der Kompanie machten.</td>
+        </tr>
+        <tr>
+          <td>«Nawab stellte unverschämte Forderungen»</td>
+          <td>Briten brachten 3.000 Soldaten vs. 50.000 des Nawabs – und töteten ihn danach.</td>
+        </tr>
+        <tr>
+          <td>«Wir bauten Strassen, Eisenbahnen, stärkten Frauenrechte»</td>
+          <td>Indische Kultur wurde von britischer Politik entfernt. Weder islamisch noch hinduistisch.</td>
+        </tr>
+        <tr>
+          <td>«Sepoy-Aufstand war von einem nicht-rechtmässigen König angezettelt»</td>
+          <td>EIC selbst schon pleite; Indier trugen die Verluste, EIC bekam die Schuld.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="quiz-section">
+      <div class="quiz-title">🎯 Mini-Quiz: Indien &amp; EIC</div>
+      <div id="quiz-indien"></div>
+    </div>
+  </div>
+
+  <!-- COMICS -->
+  <div id="comics" class="section">
+    <div class="section-header">
+      <span class="section-icon">📖</span>
+      <div><h2>Rassismus im Comic</h2><p>Tim im Kongo (1930) &amp; koloniales Denken</p></div>
+    </div>
+    <div class="lernziele">
+      <h3>Lernziele</h3>
+      <ul>
+        <li>Merkmale rassistischer Darstellungen in Comics kennen</li>
+        <li>Den kolonialen Hintergrund bei bestimmten Comics erkennen</li>
+        <li>Zwischen rassistischen Darstellungen und Karikaturen unterscheiden</li>
+      </ul>
+    </div>
+    <div class="text-block">
+      Comics spiegeln den <strong>Zeitgeist der Epoche</strong>, in der sie entstanden sind. Westliche Comics aus dem letzten Jahrhundert enthalten oft rassistische, klischierte oder koloniale Darstellungen. Im Zentrum der Debatte steht «Tim im Kongo» (Tintin au Congo) von Hergé, erschienen 1929.
+    </div>
+    <div class="info-grid">
+      <div class="info-card accent-orange">
+        <span class="card-icon">✏️</span>
+        <h4>Rassenstereotype: Merkmale</h4>
+        <p>Übertriebene Gesichtszüge: dicke Lippen, komplett schwarz. Augen: weiss mit kleinem schwarzen Punkt. Figuren erscheinen wie «komplette Idioten». Weisse Figuren werden als überlegen, klug, zivilisiert dargestellt.</p>
+      </div>
+      <div class="info-card accent-teal">
+        <span class="card-icon">🎭</span>
+        <h4>Karikatur vs. Rassismus</h4>
+        <p>Lustige Comics übertreiben &amp; vereinfachen – das macht eine Darstellung allein nicht rassistisch. Rassistisch wird es, wenn eine Gruppe <strong>systematisch</strong> als dumm/böse/hässlicher dargestellt wird als andere.</p>
+      </div>
+      <div class="info-card accent-red">
+        <span class="card-icon">⚖️</span>
+        <h4>Verbot-Debatte</h4>
+        <p>2010: Kongolesischer Student versuchte Verbot. 2012: Belgisches Gericht: «zwar problematisch, aber nicht zum Rassenhass aufrufend» → kein Verbot. 2019: Neue digitale Version (ohne Abmilderung!) erschienen.</p>
+      </div>
+    </div>
+    <div class="highlight-box">
+      <strong>Koloniales Denken in Comics – Grundsatz:</strong><br>
+      «Tim im Kongo» zeigt, dass Menschen früher glaubten, andere Rassen seien dümmer. Kongolesen werden als naiv und hilfsbedürftig dargestellt, während Tim (der weisse Europäer) ihnen alles erklären muss. Das reflektiert die koloniale Ideologie der «Zivilisierungsmission».
+    </div>
+    <div class="fun-fact">
+      💡 <strong>Barly Baruti (kongolesischer Comiczeichner) sagt:</strong> «Ich glaube nicht, dass man einen Prozess gegen Hergé führen muss, aber man muss einen Prozess führen gegen die Kolonisation.» Er will, dass die Geschichte des Kongo aus <em>kongolesischer Sicht</em> erzählt wird.
+    </div>
+    <div class="quiz-section">
+      <div class="quiz-title">🎯 Mini-Quiz: Comics &amp; Rassismus</div>
+      <div id="quiz-comics"></div>
+    </div>
+  </div>
+
+  <!-- GRÜNDE -->
+  <div id="gruende" class="section">
+    <div class="section-header">
+      <span class="section-icon">⚙️</span>
+      <div><h2>Gründe des Imperialismus</h2><p>4 Faktoren – warum Europa expandierte</p></div>
+    </div>
+    <div class="lernziele">
+      <h3>Lernziele</h3>
+      <ul>
+        <li>Die 4 Hauptgründe des Imperialismus nennen und erklären</li>
+        <li>Verbindungen zwischen Industrialisierung und Kolonialismus herstellen</li>
+        <li>Nationalismus als Antriebskraft des Imperialismus verstehen</li>
+      </ul>
+    </div>
+    <div class="info-grid">
+      <div class="info-card accent-orange">
+        <span class="card-icon">🏭</span>
+        <h4>1. Industrialisierung</h4>
+        <p>Die Industrialisierung brauchte <strong>Rohstoffe</strong> (Kohle, Baumwolle, Öl, Metalle) die in Europa nicht verfügbar waren. Und <strong>Absatzmärkte</strong> – Fabriken produzierten mehr als Europäer kaufen konnten. Kolonien = perfekte Lösung!</p>
+      </div>
+      <div class="info-card accent-teal">
+        <span class="card-icon">🌐</span>
+        <h4>2. Nationalismus</h4>
+        <p>Im 19. Jh. entstand das Konzept des Nationalstaates. Kolonien = Zeichen der Grösse einer Nation. «C is for Colonies – rightly we boast, that of all great nations, Great Britain has most.» Konkurrenz zwischen Ländern.</p>
+      </div>
+      <div class="info-card accent-red">
+        <span class="card-icon">👥</span>
+        <h4>3. Kultur &amp; «Zivilisierungsmission»</h4>
+        <p>Europäer glaubten, sie seien zivilisierter. Darwin's Evolutionstheorie wurde missbraucht: «weisse Rasse» als höher entwickelt. Daraus folgte die «Pflicht», andere Völker zu «zivilisieren» (= zu unterwerfen).</p>
+      </div>
+      <div class="info-card accent-green">
+        <span class="card-icon">🔫</span>
+        <h4>4. Technologie</h4>
+        <p><strong>Chinin</strong> = gegen Malaria (Zugang zu Afrika). <strong>Dampfschiffe</strong> = schnelle Truppenbewegung. <strong>Maxim-Maschinengewehr</strong> = militärische Überlegenheit. <strong>Telegraf</strong> = schnelle Kommunikation &amp; Reaktion.</p>
+      </div>
+    </div>
+    <div class="fun-fact">
+      💡 <strong>Merksatz:</strong> <strong>I-N-K-T</strong> = <strong>I</strong>ndustrialisierung · <strong>N</strong>ationalismus · <strong>K</strong>ultur · <strong>T</strong>echnologie. Die 4 Gründe, warum Europa die Welt kolonisierte!
+    </div>
+    <div class="quiz-section">
+      <div class="quiz-title">🎯 Mini-Quiz: Gründe des Imperialismus</div>
+      <div id="quiz-gruende"></div>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div id="flashcards" class="section">
+    <div class="section-header">
+      <span class="section-icon">🃏</span>
+      <div><h2>Lernkarten</h2><p>Tippe auf eine Karte, um sie umzudrehen!</p></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="fc-progress" style="width:0%"></div></div>
+    <div class="flashcard-area">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="card-front" id="fc-front">Loading...</div>
+        <div class="card-back" id="fc-back">Loading...</div>
+      </div>
+      <div class="flashcard-nav">
+        <button class="fc-btn" onclick="prevCard()">← Zurück</button>
+        <span class="fc-count" id="fc-count">1 / 20</span>
+        <button class="fc-btn" onclick="nextCard()">Weiter →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+const allQuizData = {
+  grundlagen: [
+    {
+      q: "Was war das Hauptziel des Kolonialismus laut Definition 1?",
+      opts: ["Frieden stiften", "Bevölkerung in Abhängigkeit bringen und wirtschaftlich ausbeuten", "Neue Kulturen kennenlernen", "Demokratie verbreiten"],
+      a: 1,
+      fb: "✅ Genau! Der Begriff beschreibt ein System, in dem Bevölkerungen eines Landes von fremden Nationen in Abhängigkeit gebracht und wirtschaftlich ausgebeutet werden."
+    },
+    {
+      q: "Was bedeutet 'Imperialismus' vom lateinischen Ursprung?",
+      opts: ["Freiheit", "Handel", "Herrschaft/Reich", "Frieden"],
+      a: 2,
+      fb: "✅ Richtig! Von lat. 'imperium' = Reich, Herrschaft. Imperialismus = Streben nach Expansion und Kontrolle über andere Gebiete."
+    },
+    {
+      q: "Was ist der HAUPTUNTERSCHIED zwischen frühem Kolonialismus und Imperialismus (Def. 3)?",
+      opts: ["Im Imperialismus gibt es keine Kolonien mehr", "Früher = von Kaufleuten getrieben; Imperialismus = von Staatskanzlern/Militär geplant", "Imperialismus ist friedlicher", "Im Kolonialismus gibt es mehr Gewalt"],
+      a: 1,
+      fb: "✅ Perfekt! Früher Kolonialismus = Kaufleute. Imperialismus = staatlich gesteuert (Staatskanzler, Kriegsminister)."
+    },
+    {
+      q: "Welche zwei Länder dominerten den 'klassischen Imperialismus' (1870-1950)?",
+      opts: ["USA und Deutschland", "Spanien und Portugal", "Grossbritannien und Frankreich", "Russland und Österreich"],
+      a: 2,
+      fb: "✅ Super! Grossbritannien (rot) und Frankreich (blau) waren die dominierenden Imperialmächte der klassischen Phase."
+    }
+  ],
+  kolonien: [
+    {
+      q: "Was ist das Hauptziel einer STÜTZPUNKTKOLONIE?",
+      opts: ["Möglichst viele Siedler ansiedeln", "Ressourcen ausbeuten und Steuern einziehen", "Fernhandel ermöglichen (Hafenstation)", "Die Einheimischen bekehren"],
+      a: 2,
+      fb: "✅ Richtig! Stützpunkt = nur Hafen/Handelsbasis. 'The flag follows the trade.' Kein grosses Hinterland nötig."
+    },
+    {
+      q: "Welche Kolonie ist ein typisches Beispiel für eine SIEDLUNGSKOLONIE?",
+      opts: ["Hong Kong", "Goa", "Australien", "Indochina"],
+      a: 2,
+      fb: "✅ Genau! Australien ist die klassische Siedlungskolonie – erst Sträflinge, dann Freiwillige, indigene Bevölkerung wurde verdrängt."
+    },
+    {
+      q: "Wie viele europäische Beamte waren typisch für eine BEHERRSCHUNGSKOLONIE?",
+      opts: ["Sehr viele – ganzes Volk wandert ein", "Nur ein paar – regieren grosse einheimische Bevölkerung", "Gar keine – Beherrschung aus der Ferne", "Genau 1000 pro Region"],
+      a: 1,
+      fb: "✅ Korrekt! Das Geniale an Beherrschungskolonien: wenige Europäer kontrollieren Millionen Menschen durch lokale Eliten."
+    },
+    {
+      q: "Was bedeutet 'The flag follows the trade'?",
+      opts: ["Handelsschiffe haben Militär an Bord", "Zuerst kommen Händler, dann sichert die Flagge (Militär) ihre Interessen", "Flaggen werden auf Handelsware gedruckt", "Händler folgen dem Militär"],
+      a: 1,
+      fb: "✅ Super erklärt! Händler kommen zuerst, schaffen Interessen – dann kommt das Militär/Staat und sichert diese."
+    }
+  ],
+  australien: [
+    {
+      q: "Warum schickte Grossbritannien Sträflinge nach Australien?",
+      opts: ["Weil es dort Gold gab", "Weil die USA 1776 unabhängig wurden und ein neuer Ort gebraucht wurde", "Weil Australien das nächste erreichbare Land war", "Auf Wunsch der Sträflinge selbst"],
+      a: 1,
+      fb: "✅ Genau! Nach der US-Unabhängigkeit 1776 brauchte GB einen neuen Ort für Strafgefangene. James Cook hatte Australien 1770 beansprucht."
+    },
+    {
+      q: "Was ist ein 'Dominion'?",
+      opts: ["Eine Gefängniskolonie", "Eine Kolonie, die vollständig unabhängig ist", "Eine selbstverwaltete Kolonie, die noch Teil des Empires ist", "Ein britisches Militärlager"],
+      a: 2,
+      fb: "✅ Perfekt! Dominion = aufgestiegene Kolonie mit Autonomie, aber noch im British Empire. Australien wurde 1901 zum Dominion."
+    },
+    {
+      q: "Wie wurden die Aborigines im frühen 19. Jahrhundert behandelt?",
+      opts: ["Sie wurden respektiert und geschützt", "Sie bekamen Land und Rechte", "Sie wurden wie Tiere behandelt – getötet, vertrieben, durch Krankheiten dezimiert", "Sie durften in der Regierung mitarbeiten"],
+      a: 2,
+      fb: "✅ Leider richtig... Für viele Siedler galten Aborigines als wertlos. Männer getötet, Frauen missbraucht, Cholera/Grippe/Pocken vernichteten Tausende."
+    },
+    {
+      q: "Wer war William Henry Groom?",
+      opts: ["Der erste Gouverneur von NSW", "Ein 16-jähriger Bäckerlehrling, der wegen Brotdiebstahl verurteilt wurde", "Der Entdecker Australiens", "Ein wichtiger Händler"],
+      a: 1,
+      fb: "✅ Richtig! Groom war eines der kleinen Vergehen typisch für Sträflinge: wegen Brotdiebstahl zu 7 Jahren Haft verurteilt – und landete in Australien."
+    }
+  ],
+  china: [
+    {
+      q: "Warum hatte Grossbritannien ein Handelsdefizit mit China?",
+      opts: ["China kaufte zu viel von GB", "GB kaufte viel Tee/Seide, musste mit Silber bezahlen, und China wollte nichts Britisches", "GB hatte keine Waren anzubieten", "Das Cohong-System bevorzugte GB"],
+      a: 1,
+      fb: "✅ Genau! China verkaufte Tee, Seide, Porzellan – aber wollte nur Silber als Bezahlung. GB verlor immer mehr Silber."
+    },
+    {
+      q: "Wie löste Grossbritannien das Handelsdefizit mit China?",
+      opts: ["Durch Verhandlungen", "Durch Krieg", "Indem es Opium aus Indien nach China schmuggelte", "Durch Tourismusförderung"],
+      a: 2,
+      fb: "✅ Richtig (und schrecklich)! GB schmugglte Opium aus seiner Kolonie Indien nach China – schuf Millionen Abhängige."
+    },
+    {
+      q: "Was ist das Cohong-System?",
+      opts: ["Ein chinesisches Schiff", "Ein chinesisches System zur Beschränkung des Handels", "Ein Vertrag zwischen China und GB", "Eine chinesische Drogenbehörde"],
+      a: 1,
+      fb: "✅ Richtig! Das Cohong-System kontrollierte, wer in China Handel treiben durfte. Nach dem Opiumkrieg wurde es abgeschafft."
+    },
+    {
+      q: "Was forderte Lin Zexu in seinem Brief an Königin Victoria?",
+      opts: ["Mehr Opium zu kaufen", "Eine Kriegserklärung", "GB solle Opium nicht nach China exportieren, wenn es im eigenen Land verboten ist", "Einen Freihandelsvertrag"],
+      a: 2,
+      fb: "✅ Genau! Lin Zexus Argument: «Wenn ihr Opium bei euch verboten habt, wisst ihr selbst, wie schädlich es ist – exportiert es also auch nicht zu uns!»"
+    }
+  ],
+  hongkong: [
+    {
+      q: "Warum war Hong Kong eine typische STÜTZPUNKTKOLONIE?",
+      opts: ["Weil viele Briten dort wohnten", "Weil es als Handelsbasis und Hafen diente, ohne grosses Hinterland", "Weil es viele Rohstoffe hatte", "Weil es eine Strafkolonie war"],
+      a: 1,
+      fb: "✅ Perfekt! Hong Kong = kleines Gebiet, wichtiger Hafen für Handel mit China. Typische Stützpunktkolonie."
+    },
+    {
+      q: "Wann und warum wurde Hong Kong 1997 an China zurückgegeben?",
+      opts: ["Weil GB es verschenkte", "Die 99-jährige Pacht der New Territories lief aus, und es war der vereinbarte Rückgabetermin", "Weil Hong Kong zu arm war", "Nach einem Krieg zwischen GB und China"],
+      a: 1,
+      fb: "✅ Richtig! 1898 hatte GB die New Territories für 99 Jahre gepachtet. 1997 lief der Vertrag aus → Rückgabe an China."
+    },
+    {
+      q: "Was bedeutet 'Ein Land, zwei Systeme'?",
+      opts: ["China und Hong Kong haben verschiedene Währungen", "Hong Kong behält bis 2047 seine eigenen Gesetze und Freiheiten, obwohl es zu China gehört", "Es gibt zwei Regierungen in Beijing", "Hong Kong ist komplett unabhängig"],
+      a: 1,
+      fb: "✅ Genau! «Ein Land, zwei Systeme» = Hong Kong bleibt bis 2047 eine Sonderverwaltungszone mit eigener Justiz, Presse, Währung."
+    },
+    {
+      q: "Wofür stand die Regenschirmrevolte 2014?",
+      opts: ["Gegen schlechtes Wetter 😂", "Für Demokratie und Wahlrecht – Regenschirme als Schutz gegen Pfefferspray", "Für wirtschaftliche Hilfe", "Gegen den Brexit"],
+      a: 1,
+      fb: "✅ Richtig! Demonstranten benutzten Regenschirme um sich vor Pfefferspray zu schützen – Symbol für den Kampf um Demokratie."
+    }
+  ],
+  indien: [
+    {
+      q: "Was war die East India Company (EIC)?",
+      opts: ["Eine staatliche britische Behörde", "Eine 1600 gegründete private Handelsgesellschaft mit königlichem Monopol", "Eine indische Handelsfirma", "Ein Militärbündnis"],
+      a: 1,
+      fb: "✅ Korrekt! EIC = private Firma, 1600 gegründet, mit königlichem Monopol für Handel mit Indien. Entwickelte eigene Armee!"
+    },
+    {
+      q: "Warum begann der Sepoy-Aufstand?",
+      opts: ["Wegen schlechter Löhne", "Weil Patronen mit Schweins- und Rindfett behandelt wurden (religiöser Affront)", "Wegen Hungersnot", "Wegen politischer Unterdrückung"],
+      a: 1,
+      fb: "✅ Richtig! Muslimische Soldaten: Schweinefett = unrein. Hinduistische Soldaten: Rindfett = heilig. Beide Gruppen waren empört. Der Aufstand begann."
+    },
+    {
+      q: "Was war die Folge des Sepoy-Aufstands für die EIC?",
+      opts: ["EIC wurde stärker", "EIC wurde aufgelöst; britische Zivilverwaltung und Vizekönig übernahmen", "Indien wurde unabhängig", "EIC bekam mehr Truppen"],
+      a: 1,
+      fb: "✅ Genau! EIC war schon pleite. Sepoy-Aufstand war der Anlass, sie aufzulösen. Danach regierte die britische Krone direkt."
+    },
+    {
+      q: "Ein britisches Argument war: 'Wir bauten Eisenbahnen für Indien.' Was ist das stärkste Gegenargument?",
+      opts: ["Züge waren zu langsam", "Indien musste selbst dafür bezahlen, wurde ausgebeutet, und Inder durften die Züge zunächst nicht einmal fahren", "Eisenbahnen schadeten der Umwelt", "Die Züge fuhren auf der falschen Seite"],
+      a: 1,
+      fb: "✅ Perfekt! Indien zahlte für die Eisenbahnen selbst, wurde dabei ausgebeutet, und durfte anfangs nicht mal die Züge fahren – plus Gewalt bei Teilung."
+    }
+  ],
+  comics: [
+    {
+      q: "Welches sind typische Merkmale rassistischer Darstellungen in Comics laut eurem Unterricht?",
+      opts: ["Übertriebene Gesichtszüge, dicke Lippen, komplett schwarz gezeichnet", "Nur sehr kleine Figuren", "Figuren ohne Namen", "Fehlende Sprechtexte"],
+      a: 0,
+      fb: "✅ Genau! Übertriebene Physiognomie, komplett schwarze Darstellung, weisse Augen mit Punkt – all das macht rassistische Darstellungen erkennbar."
+    },
+    {
+      q: "Was macht eine Darstellung rassistisch – und was NICHT?",
+      opts: ["Jede Vereinfachung ist rassistisch", "Nur fremde Kulturen zu zeichnen ist rassistisch", "Systematische Herabsetzung einer Gruppe als dumm/böse/hässlicher macht es rassistisch – nicht Vereinfachung allein", "Comics dürfen nie Personen aus anderen Kulturen zeigen"],
+      a: 2,
+      fb: "✅ Richtig! Karikaturen übertreiben immer. Rassismus = eine Gruppe SYSTEMATISCH als minderwertig darzustellen."
+    },
+    {
+      q: "Was sagt Barly Baruti (kongolesischer Zeichner) zu 'Tim im Kongo'?",
+      opts: ["Er findet es toll", "Er will Hergé verklagen", "Er will keinen Prozess gegen Hergé, aber gegen die Kolonisation selbst – und dass die Geschichte aus kongolesischer Sicht erzählt wird", "Er findet das Buch harmlos"],
+      a: 2,
+      fb: "✅ Toll! Baruti betont: Nicht Hergé anklagen, aber die Geschichte des Kongo aus kongolesischer Sicht erzählen. Er selbst macht das mit seinen Comics."
+    },
+    {
+      q: "Was entschied das belgische Gericht 2012 über 'Tim im Kongo'?",
+      opts: ["Das Buch wurde verboten", "Das Buch wurde als 'nicht rassistisch' erklärt – was falsch ist", "Das Gericht entschied: problematisch, aber kein Rassenshass → kein Verbot", "Der Autor wurde bestraft"],
+      a: 2,
+      fb: "✅ Korrekt! Gericht: problematische Darstellungen, aber kein direkter Aufruf zum Rassenhass → nicht verboten. Viele kritisieren dieses Urteil."
+    }
+  ],
+  gruende: [
+    {
+      q: "Welches sind die 4 Hauptgründe des Imperialismus? (Merksatz: I-N-K-T)",
+      opts: ["Intelligenz, Neugier, Kühnheit, Tapferkeit", "Industrialisierung, Nationalismus, Kultur, Technologie", "Ideologie, Natur, Kunst, Tradition", "Industrie, Neid, Krieg, Terror"],
+      a: 1,
+      fb: "✅ Super! I-N-K-T = Industrialisierung · Nationalismus · Kultur (Zivilisierungsmission) · Technologie. Diese 4 Gründe musst du können!"
+    },
+    {
+      q: "Wie ermöglichte Chinin (Wirkstoff aus Chinarinde) den Imperialismus?",
+      opts: ["Es war eine Droge zum Verkaufen", "Es schützte Europäer vor Malaria – so konnten sie ins innere Afrika und Asien vordringen", "Es wurde als Währung benutzt", "Es machte Soldaten stärker"],
+      a: 1,
+      fb: "✅ Genau! Ohne Chinin starben Europäer an Malaria in Afrika. Mit Chinin konnten sie erstmals ins Innere vordringen."
+    },
+    {
+      q: "Was ist die 'Zivilisierungsmission'?",
+      opts: ["Ein britisches Schulprogramm", "Die Idee, dass Europäer das 'Recht und die Pflicht' hätten, andere Völker zu 'zivilisieren' (= zu unterwerfen)", "Eine friedliche Entwicklungshilfe", "Ein Austauschprogramm"],
+      a: 1,
+      fb: "✅ Richtig! Europäer glaubten, sie seien zivilisierter – deshalb müssten sie andere 'entwickeln'. Diese Idee rechtfertigte Unterdrückung und Gewalt."
+    },
+    {
+      q: "Warum brauchten Industrienationen Kolonien als Absatzmärkte?",
+      opts: ["Europäer wollten exotische Waren kaufen", "Fabriken produzierten mehr Waren als Europäer kaufen konnten – Kolonien nahmen den Überschuss ab", "Kolonien waren billiger zu erreichen", "Europäische Märkte waren zu teuer"],
+      a: 1,
+      fb: "✅ Perfekt! Überproduktion = wirtschaftliche Depression. Kolonien = neue Märkte für europäische Industriewaren."
+    }
+  ]
+};
+
+const flashcardsData = [
+  {front: "Kolonialismus", back: "System, in dem eine fremde Nation die Bevölkerung eines Landes in Abhängigkeit bringt und wirtschaftlich ausbeutet. Phase: 1870–1950."},
+  {front: "Imperialismus", back: "Von lat. 'imperium' = Herrschaft. Streben politischer Mächte, ihr Territorium durch politischen, militärischen oder wirtschaftlichen Einfluss zu expandieren."},
+  {front: "Stützpunktkolonie", back: "Nur ein Hafen/Handelspunkt, kein grosses Hinterland. Zweck: Fernhandel. Einheimische werden in Ruhe gelassen. Beispiel: Hong Kong, Goa."},
+  {front: "Siedlungskolonie", back: "Grosse Menschenmengen siedeln sich dauerhaft an. Indigene werden vertrieben/getötet. Beispiele: USA, Kanada, Australien."},
+  {front: "Beherrschungskolonie", back: "Wirtschaftliche Ausbeutung durch wenige Europäer, die grosse einheimische Bevölkerung regieren. Direkte oder indirekte Herrschaft. Beispiel: Indien."},
+  {front: "Dominion", back: "Ehemals verwaltete Kolonie, die zum autonomen selbstverwalteten Staat aufgestiegen ist – aber noch Teil des British Empire. Australien = Dominion seit 1901."},
+  {front: "Handelsbilanz", back: "Gegenüberstellung von Importen (eingehende Güter) und Exporten (ausgehende Güter). GB hatte Defizit mit China: kaufte viel Tee, zahlte mit Silber."},
+  {front: "Cohong-System", back: "Chinesisches System zur Beschränkung des Handels. Nur bestimmte Händler durften mit Ausländern Handel treiben. Nach Opiumkrieg abgeschafft."},
+  {front: "Opiumkrieg (1840-42)", back: "GB schmugglte Opium nach China → China konfiszierte es → GB erklärte Krieg → GB gewann → China zahlte 20 Mio Dollar & gab Hong Kong ab."},
+  {front: "Lin Zexu", back: "Chinesischer Diplomat. Schrieb an Queen Victoria: 'Wenn ihr Opium bei euch verboten habt, exportiert es nicht zu uns!'"},
+  {front: "East India Company (EIC)", back: "1600 gegründete britische Handelsfirma mit königlichem Monopol. Entwickelte eigene Armee. Kontrollierte zeitweise ganz Indien. Aufgelöst nach Sepoy-Aufstand."},
+  {front: "Sepoy-Aufstand (1857)", back: "Indische Soldaten (Sepoys) revoltierten wegen Patronen mit Schweins-/Rindfett. Religiöser Affront für Muslime UND Hindus. Führte zur Auflösung der EIC."},
+  {front: "Zivilisierungsmission", back: "Europäische Idee: Wir sind zivilisierter → Pflicht, andere Völker zu 'entwickeln'. Rechtfertigte Kolonialherrschaft. Darwin's Theorie wurde dafür missbraucht."},
+  {front: "Maxim-Maschinengewehr", back: "Technologischer Vorteil der Europäer. Ermöglichte militärische Überlegenheit in Afrika und Asien. Grund-Technologie des Imperialismus."},
+  {front: "Chinin", back: "Wirkstoff gegen Malaria (aus der Rinde des Chinabaums). Ermöglichte Europäern erstmals das Vordringen ins innere Afrika. Churchill: 'Der Gin Tonic hat mehr Engländern das Leben gerettet...'"},
+  {front: "Rassenstereotype in Comics", back: "Merkmale: übertriebene Gesichtszüge, dicke Lippen, komplett schwarz gezeichnet, weisse Augen mit kleinem Punkt. Systematische Herabsetzung einer Gruppe."},
+  {front: "Tim im Kongo", back: "Comic von Hergé (1929). Rassistische Darstellung der Kongolesen. 2012 belgisches Gericht: nicht verboten aber problematisch. Zeigt koloniales Denken."},
+  {front: "Karikatur vs. Rassismus", back: "Karikatur = übertreibt/vereinfacht alle. Rassismus = SYSTEMATISCH eine Gruppe als dumm/böse/hässlicher darstellen. Tim im Kongo = rassistisch weil nur Kongolesen so dargestellt."},
+  {front: "I-N-K-T (Merksatz)", back: "Die 4 Gründe des Imperialismus: I = Industrialisierung (Rohstoffe + Märkte) · N = Nationalismus · K = Kultur (Zivilisierungsmission) · T = Technologie"},
+  {front: "Regenschirmrevolte 2014", back: "Proteste in Hong Kong für Demokratie und Wahlrecht. Regenschirme als Schutz gegen Pfefferspray. Chinesische Regierung beschuldigte den Westen dahinter."}
+];
+
+let scores = {};
+let fcIndex = 0;
+let fcFlipped = false;
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  btns.forEach(b => { if(b.getAttribute('onclick').includes(`'${id}'`)) b.classList.add('active'); });
+  if(id === 'flashcards') renderFlashcard();
+  window.scrollTo(0,0);
+}
+
+function renderQuiz(sectionId, containerId) {
+  const questions = allQuizData[sectionId];
+  if(!questions) return;
+  const container = document.getElementById(containerId);
+  if(!container || container.dataset.rendered) return;
+  container.dataset.rendered = 'true';
+
+  if(!scores[sectionId]) scores[sectionId] = {correct: 0, total: questions.length};
+  let html = '';
+  questions.forEach((q, i) => {
+    html += `<div class="quiz-card" id="qc-${sectionId}-${i}">
+      <div class="quiz-q"><span class="q-num">Frage ${i+1} von ${questions.length}</span>${q.q}</div>
+      <div class="options">`;
+    q.opts.forEach((opt, oi) => {
+      html += `<button class="opt-btn" id="opt-${sectionId}-${i}-${oi}" onclick="checkAnswer('${sectionId}',${i},${oi})">${opt}</button>`;
+    });
+    html += `</div>
+      <div class="feedback" id="fb-${sectionId}-${i}"></div>
+    </div>`;
+  });
+  container.innerHTML = html + `<div class="results" id="res-${sectionId}"><div class="big-score" id="res-score-${sectionId}">0/${questions.length}</div><p id="res-msg-${sectionId}"></p></div>`;
+}
+
+function checkAnswer(sectionId, qIdx, optIdx) {
+  const q = allQuizData[sectionId][qIdx];
+  const card = document.getElementById(`qc-${sectionId}-${qIdx}`);
+  const fb = document.getElementById(`fb-${sectionId}-${qIdx}`);
+  const buttons = card.querySelectorAll('.opt-btn');
+
+  buttons.forEach(b => b.disabled = true);
+
+  if(optIdx === q.a) {
+    buttons[optIdx].classList.add('correct');
+    card.classList.add('answered-correct');
+    fb.className = 'feedback show correct-fb';
+    fb.innerHTML = q.fb;
+    if(!card.dataset.answered) {
+      scores[sectionId].correct++;
+      card.dataset.answered = 'correct';
+    }
+  } else {
+    buttons[optIdx].classList.add('wrong');
+    buttons[q.a].classList.add('correct');
+    card.classList.add('answered-wrong');
+    fb.className = 'feedback show wrong-fb';
+    fb.innerHTML = `❌ Nicht ganz! Die richtige Antwort ist: <strong>${q.opts[q.a]}</strong><br>${q.fb}`;
+    if(!card.dataset.answered) { card.dataset.answered = 'wrong'; }
+  }
+
+  updateTotalScore();
+  checkSectionComplete(sectionId);
+}
+
+function checkSectionComplete(sectionId) {
+  const questions = allQuizData[sectionId];
+  const cards = document.querySelectorAll(`[id^="qc-${sectionId}-"]`);
+  let allAnswered = true;
+  cards.forEach(c => { if(!c.dataset.answered) allAnswered = false; });
+  if(allAnswered) {
+    const res = document.getElementById(`res-${sectionId}`);
+    if(res) {
+      const sc = scores[sectionId];
+      res.classList.add('show');
+      document.getElementById(`res-score-${sectionId}`).textContent = `${sc.correct}/${sc.total}`;
+      const msgs = ['Weiter üben! 💪', 'Guter Start! 👍', 'Gut gemacht! 🌟', 'Super! 🎉', 'PERFEKT! 🏆'];
+      const idx = Math.round((sc.correct / sc.total) * 4);
+      document.getElementById(`res-msg-${sectionId}`).textContent = msgs[idx] || msgs[4];
+      res.querySelector('.big-score').style.color = sc.correct === sc.total ? 'var(--correct)' : sc.correct > sc.total/2 ? 'var(--accent)' : 'var(--wrong)';
+    }
+  }
+}
+
+function updateTotalScore() {
+  let total = 0, max = 0;
+  Object.values(scores).forEach(s => { total += s.correct; max += s.total; });
+  document.getElementById('total-score').textContent = total;
+  document.getElementById('total-max').textContent = max;
+}
+
+document.querySelectorAll('.section').forEach(sec => {
+  const id = sec.id;
+  const quizId = `quiz-${id}`;
+  const el = document.getElementById(quizId);
+  if(el) {
+    const observer = new MutationObserver(() => {});
+    sec.addEventListener('transitionend', () => {});
+  }
+});
+
+const navBtns = document.querySelectorAll('.nav-btn');
+navBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const match = btn.getAttribute('onclick').match(/'([^']+)'/);
+    if(match) {
+      const sid = match[1];
+      const quizId = `quiz-${sid}`;
+      setTimeout(() => renderQuiz(sid, quizId), 50);
+    }
+  });
+});
+
+setTimeout(() => renderQuiz('grundlagen', 'quiz-grundlagen'), 100);
+
+function renderFlashcard() {
+  const card = document.getElementById('flashcard');
+  card.classList.remove('flipped');
+  fcFlipped = false;
+  document.getElementById('fc-front').textContent = flashcardsData[fcIndex].front;
+  document.getElementById('fc-back').textContent = flashcardsData[fcIndex].back;
+  document.getElementById('fc-count').textContent = `${fcIndex+1} / ${flashcardsData.length}`;
+  document.getElementById('fc-progress').style.width = `${((fcIndex+1)/flashcardsData.length)*100}%`;
+}
+
+function flipCard() {
+  const card = document.getElementById('flashcard');
+  card.classList.toggle('flipped');
+  fcFlipped = !fcFlipped;
+}
+
+function nextCard() {
+  fcIndex = (fcIndex + 1) % flashcardsData.length;
+  renderFlashcard();
+}
+
+function prevCard() {
+  fcIndex = (fcIndex - 1 + flashcardsData.length) % flashcardsData.length;
+  renderFlashcard();
+}
+
+document.getElementById('fc-front').textContent = flashcardsData[0].front;
+document.getElementById('fc-back').textContent = flashcardsData[0].back;
+document.getElementById('fc-count').textContent = `1 / ${flashcardsData.length}`;
+</script>
+</body>
+</html>
